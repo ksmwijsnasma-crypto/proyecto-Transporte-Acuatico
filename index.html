@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transporte Acuático San Jorge - Modo Dios</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+    
+    <style>
+        /* ========================================== */
+        /* VARIABLES Y RESET                          */
+        /* ========================================== */
+        :root {
+            --primary: #00bcd4;
+            --secondary: #0288d1;
+            --marine-wave: #005a8d;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --text-light: #e0f7fa;
+            --bg-dark: #011222;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            color: #ffffff;
+            overflow-x: hidden;
+            background-color: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--secondary); }
+
+        /* ========================================== */
+        /* PRELOADER                                  */
+        /* ========================================== */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            background: var(--bg-dark); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            transition: opacity 1s ease-out, visibility 1s ease-out;
+        }
+
+        #preloader i {
+            font-size: 5rem; color: var(--primary);
+            animation: latido 1.5s infinite; filter: drop-shadow(0 0 20px var(--primary));
+        }
+
+        @keyframes latido {
+            0% { transform: scale(0.9); opacity: 0.7; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.7; }
+        }
+
+        /* ========================================== */
+        /* FONDOS 3D                                  */
+        /* ========================================== */
+        #vanta-ocean { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -2; }
+        #particles-bubbles { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -1; pointer-events: none; }
+
+        /* ========================================== */
+        /* NAVEGACIÓN Y HAMBURGUESA                   */
+        /* ========================================== */
+        nav {
+            position: fixed; top: 0; left: 0; width: 100%; padding: 20px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(1, 18, 34, 0.3); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border); z-index: 1000;
+            transition: padding 0.3s ease, background 0.3s ease;
+        }
+
+        nav.scrolled { padding: 10px 50px; background: rgba(1, 18, 34, 0.95); }
+        .nav-logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 10px; z-index: 1001;}
+        .nav-links { display: flex; gap: 30px; list-style: none; transition: 0.4s ease; }
+        .nav-links a { color: white; text-decoration: none; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; position: relative; }
+        .nav-links a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -5px; left: 0; background-color: var(--primary); transition: width 0.3s ease; }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a:hover::after { width: 100%; }
+
+        .hamburger { display: none; cursor: pointer; z-index: 1001; }
+        .hamburger div { width: 30px; height: 3px; background-color: white; margin: 6px 0; transition: all 0.4s ease; border-radius: 5px; }
+
+        @media screen and (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            nav.scrolled { padding: 10px 20px; }
+            .hamburger { display: block; }
+            .nav-links {
+                position: fixed; right: -100%; top: 0; height: 100vh; width: 70%;
+                background: rgba(1, 18, 34, 0.95); backdrop-filter: blur(15px);
+                flex-direction: column; align-items: center; justify-content: center; gap: 50px;
+                border-left: 1px solid var(--glass-border);
+            }
+            .nav-links.active { right: 0; }
+            .hamburger.toggle .line1 { transform: rotate(-45deg) translate(-6px, 6px); }
+            .hamburger.toggle .line2 { opacity: 0; }
+            .hamburger.toggle .line3 { transform: rotate(45deg) translate(-6px, -7px); }
+        }
+
+        /* ========================================== */
+        /* HEADER PRINCIPAL Y LOGO OFICIAL            */
+        /* ========================================== */
+        header {
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+            background: radial-gradient(circle, transparent 20%, var(--bg-dark) 150%);
+        }
+
+        /* ESTA ES LA MAGIA PARA TU LOGO OSCURO */
+        .main-logo {
+            width: 280px; /* Tamaño grande y profesional */
+            max-width: 80vw; /* Para que no se salga en celulares */
+            height: auto;
+            margin-bottom: 30px;
+            animation: flotar 3s ease-in-out infinite;
+            /* Resplandor blanco/celeste difuminado para que destaque del fondo */
+            filter: drop-shadow(0px 0px 25px rgba(255, 255, 255, 0.7)) drop-shadow(0px 0px 50px rgba(0, 188, 212, 0.5));
+            z-index: 10;
+        }
+
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-title-container { overflow: hidden; margin-bottom: 15px; }
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 6rem); text-transform: uppercase; letter-spacing: 5px; font-weight: 900;
+            background: linear-gradient(45deg, #ffffff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero-subtitle { font-size: clamp(1.2rem, 4vw, 2rem); color: var(--text-light); letter-spacing: 2px; }
+
+        /* ========================================== */
+        /* CONTENIDO Y CARTAS DE CRISTAL              */
+        /* ========================================== */
+        .container { max-width: 1300px; margin: 0 auto; padding: 80px 20px; position: relative; }
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; }
+
+        .glass-card {
+            background: var(--glass-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border); border-top: 1px solid rgba(255,255,255,0.3); border-left: 1px solid rgba(255,255,255,0.3);
+            border-radius: 25px; padding: 40px 30px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            transform-style: preserve-3d; overflow: hidden; transition: box-shadow 0.4s ease;
+        }
+        .glass-card:hover { box-shadow: 0 20px 50px rgba(0, 188, 212, 0.3); }
+
+        .card-icon { font-size: 3rem; color: var(--primary); margin-bottom: 20px; transform: translateZ(50px); }
+        .glass-card h3 { color: #ffffff; margin-bottom: 20px; font-size: 1.6rem; transform: translateZ(40px); }
+        .glass-card p, .glass-card ul { font-size: 1.05rem; line-height: 1.7; color: var(--text-light); transform: translateZ(30px); }
+        .glass-card ul { list-style-type: none; margin-top: 15px; }
+        .glass-card ul li { margin-bottom: 15px; display: flex; align-items: flex-start; gap: 12px; transition: transform 0.3s; }
+        .glass-card ul li:hover { transform: translateX(10px); color: #fff; }
+        .glass-card ul li i { color: var(--primary); margin-top: 5px; }
+
+        /* ========================================== */
+        /* CARRUSEL SWIPER 3D                         */
+        /* ========================================== */
+        .galeria-section {
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .galeria-section h2 {
+            font-size: 2.5rem; color: #fff; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px;
+        }
+        .galeria-section p { color: var(--text-light); margin-bottom: 40px; font-size: 1.2rem; }
+
+        .swiper {
+            width: 100%;
+            padding-top: 50px;
+            padding-bottom: 50px;
+        }
+
+        .swiper-slide {
+            background-position: center;
+            background-size: cover;
+            width: 300px;
+            height: 400px;
+            background-color: rgba(1, 18, 34, 0.8);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            background-image: url('ometepe.webp');
+        }
+
+        .swiper-slide:nth-child(2) { background-image: url('ferry.jpg'); }
+        .swiper-slide:nth-child(3) { background-image: url('puerto.jpeg'); }
+        .swiper-slide:nth-child(4) { background-image: url('abordaje.webp'); }
+
+        .slide-number {
+            font-size: 4rem;
+            font-weight: 900;
+            color: rgba(255,255,255,0.8);
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+            margin-bottom: auto;
+        }
+
+        .slide-text {
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            padding: 10px 20px;
+            border-radius: 10px;
+            width: 100%;
+        }
+
+        /* ========================================== */
+        /* FOOTER DINÁMICO (EFECTO TSUNAMI MARINO)    */
+        /* ========================================== */
+        #contacto {
+            position: relative; min-height: 500px; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; margin-top: 40px; background: rgba(1, 18, 34, 0.4);
+            border-radius: 40px 40px 0 0; border-top: 1px solid var(--glass-border);
+        }
+
+        .tsunami-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--marine-wave); transform: translateX(100%); z-index: 1;
+        }
+
+        .tsunami-edge { position: absolute; top: 0; left: -140px; width: 150px; height: 100%; }
+        .tsunami-edge svg { width: 100%; height: 100%; display: block; fill: var(--marine-wave); }
+
+        .footer-content { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; gap: 15px; }
+        .footer-item { opacity: 0; transform: translateY(30px); }
+        .footer-content h3 { color: #ffffff; font-size: 2.5rem; text-transform: uppercase; letter-spacing: 2px; text-shadow: 2px 2px 5px rgba(0,0,0,0.5);}
+        .footer-content p { font-size: 1.2rem; transition: color 0.3s, transform 0.3s; cursor: pointer; text-shadow: 1px 1px 3px rgba(0,0,0,0.3);}
+        .footer-content p:hover { color: var(--primary); transform: scale(1.05); }
+        .footer-content i { margin-right: 10px; width: 25px; color: var(--text-light); }
+
+        /* ========================================== */
+        /* BOTÓN FLOTANTE WHATSAPP                    */
+        /* ========================================== */
+        .btn-whatsapp {
+            position: fixed; bottom: 30px; right: 30px; background-color: #25d366; color: white;
+            width: 65px; height: 65px; border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            font-size: 2rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            transition: transform 0.3s ease;
+        }
+        .btn-whatsapp::before {
+            content: ''; position: absolute; width: 100%; height: 100%; background-color: #25d366; border-radius: 50%; z-index: -1;
+            animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        @keyframes ping { 75%, 100% { transform: scale(1.6); opacity: 0; } }
+        .btn-whatsapp:hover { transform: scale(1.1); }
+
+    </style>
+</head>
+<body>
+
+    <div id="preloader">
+        <i class="fa-solid fa-anchor"></i>
+        <p style="margin-top:20px; font-size:1.2rem; color:#e0f7fa; letter-spacing:3px;">Preparando el Navío...</p>
+    </div>
+
+    <div id="vanta-ocean"></div>
+    <div id="particles-bubbles"></div>
+
+    <nav id="navbar">
+        <a href="#" class="nav-logo">
+            <i class="fa-solid fa-ferry"></i> FERRY ONE
+        </a>
+        
+        <ul class="nav-links">
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#nosotros">Nosotros</a></li>
+            <li><a href="#servicios">Servicios</a></li>
+            <li><a href="#galeria">Galería</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+        </ul>
+
+        <div class="hamburger">
+            <div class="line1"></div>
+            <div class="line2"></div>
+            <div class="line3"></div>
+        </div>
+    </nav>
+
+    <header id="inicio">
+        
+        <img src="logo.png" alt="Logo Transporte Acuático San Jorge" class="main-logo" data-aos="zoom-in">
+
+        <div class="hero-title-container">
+            <h1 class="hero-title">FERRY ONE TEPENT</h1>
+        </div>
+        <h2 class="hero-subtitle" data-aos="fade-up" data-aos-delay="1000">TRANSPORTE ACUÁTICO SAN JORGE</h2>
+    </header>
+
+    <main class="container">
+        
+        <div id="nosotros" class="grid-cards">
+            
+            <div class="glass-card" data-tilt data-tilt-glare data-tilt-max-glare="0.4" data-aos="fade-up">
+                <i class="fa-solid fa-anchor card-icon"></i>
+                <h3>¿QUIÉNES SOMOS?</h3>
+                <p>Somos un servicio turístico comprometido con la organización eficiente del traslado hacia la Isla de Ometepe. Nuestro objetivo es optimizar el proceso de abordaje, ayudando a cada cliente a:</p>
+                <ul>
+                    <li><i class="fa-solid fa-check"></i> Coordinar disponibilidad de cupos</li>
+                    <li><i class="fa-solid fa-check"></i> Organizar espacios para vehículos livianos y pesados</li>
+                    <li><i class="fa-solid fa-check"></i> Confirmar horarios de salida</li>
+                    <li><i class="fa-solid fa-check"></i> Tramitar solicitudes de viaje</li>
+                    <li><i class="fa-solid fa-check"></i> Brindar información clara y actualizada sobre tarifas y requisitos</li>
+                </ul>
+            </div>
+
+            <div class="glass-card" data-tilt data-tilt-glare data-tilt-max-glare="0.4" data-aos="fade-up" data-aos-delay="100">
+                <i class="fa-solid fa-clipboard-list card-icon"></i>
+                <h3>SERVICIOS</h3>
+                <ul>
+                    <li><i class="fa-solid fa-car"></i> Coordinación de transporte para vehículos particulares y comerciales</li>
+                    <li><i class="fa-solid fa-layer-group"></i> Organización eficiente de espacios disponibles</li>
+                    <li><i class="fa-brands fa-whatsapp"></i> Confirmación inmediata vía WhatsApp</li>
+                    <li><i class="fa-solid fa-file-invoice-dollar"></i> Información detallada sobre tarifas y requisitos</li>
+                    <li><i class="fa-solid fa-user-tie"></i> Orientación personalizada antes del traslado</li>
+                    <li><i class="fa-solid fa-stopwatch"></i> Atención directa y rápida</li>
+                </ul>
+            </div>
+
+            <div class="glass-card" data-tilt data-tilt-glare data-tilt-max-glare="0.4" data-aos="fade-up" data-aos-delay="200">
+                <i class="fa-solid fa-star card-icon"></i>
+                <h3>BENEFICIOS</h3>
+                <ul>
+                    <li><i class="fa-solid fa-clock"></i> Ahorro de tiempo</li>
+                    <li><i class="fa-solid fa-bolt"></i> Atención rápida y confiable</li>
+                    <li><i class="fa-solid fa-comments"></i> Comunicación directa y efectiva</li>
+                    <li><i class="fa-solid fa-sitemap"></i> Organización responsable</li>
+                    <li><i class="fa-solid fa-shield-halved"></i> Seguridad en cada gestión</li>
+                    <li><i class="fa-solid fa-umbrella-beach"></i> Tranquilidad para pasajeros y conductores</li>
+                </ul>
+            </div>
+
+            <div class="glass-card" data-tilt data-tilt-glare data-tilt-max-glare="0.4" data-aos="fade-up" data-aos-delay="0">
+                <i class="fa-solid fa-handshake card-icon"></i>
+                <h3>¿POR QUÉ ELEGIRNOS?</h3>
+                <p>Porque entendemos la importancia de viajar sin complicaciones. Nuestra experiencia en la gestión turística de transporte nos permite ofrecer:</p>
+                <ul>
+                    <li><i class="fa-solid fa-check-double"></i> Procesos organizados</li>
+                    <li><i class="fa-solid fa-rotate"></i> Información actualizada</li>
+                    <li><i class="fa-solid fa-magnifying-glass-chart"></i> Seguimiento personalizado</li>
+                    <li><i class="fa-solid fa-face-smile"></i> Atención amable y profesional</li>
+                </ul>
+                <p style="margin-top: 15px;">Nos encargamos de coordinar tu espacio para que viajes sin preocupaciones.</p>
+            </div>
+
+            <div class="glass-card" data-tilt data-tilt-glare data-tilt-max-glare="0.4" data-aos="fade-up" data-aos-delay="100">
+                <i class="fa-solid fa-bullseye card-icon"></i>
+                <h3>NUESTRA MISION</h3>
+                <p>Facilitar la experiencia de viaje hacia Ometepe mediante una gestión organizada, confiable y eficiente del transporte acuático, brindando atención personalizada y acompañamiento en cada paso del proceso.</p>
+            </div>
+
+            <div class="glass-card" data-tilt data-tilt-glare data-tilt-max-glare="0.4" data-aos="fade-up" data-aos-delay="200">
+                <i class="fa-solid fa-eye card-icon"></i>
+                <h3>NUESTRA VISION</h3>
+                <p>Ser una empresa turística reconocida en la región por su excelencia en la coordinación de transporte, destacándonos por nuestra responsabilidad, atención al cliente y compromiso con el desarrollo turístico de Rivas.</p>
+                <p style="margin-top: 10px;">Trabajamos con responsabilidad y transparencia para que cada traslado se realice de manera ordenada y sin preocupaciones.</p>
+            </div>
+
+        </div>
+    </main>
+
+    <section id="galeria" class="galeria-section" data-aos="zoom-in">
+        <h2>Experiencias de Viaje</h2>
+        <p>Contenido visual del puerto, ferry y salidas</p>
+        
+        <div class="swiper mySwiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <div class="slide-number">01.</div>
+                    <div class="slide-text">El Puerto</div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="slide-number">02.</div>
+                    <div class="slide-text">Abordaje</div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="slide-number">03.</div>
+                    <div class="slide-text">El Ferry</div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="slide-number">04.</div>
+                    <div class="slide-text">Ometepe</div>
+                </div>
+            </div>
+            <div class="swiper-pagination"></div>
+        </div>
+    </section>
+
+    <footer id="contacto">
+        <div class="tsunami-bg">
+            <div class="tsunami-edge">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path d="M100,0 C30,30 30,70 100,100 L100,0 Z"></path>
+                </svg>
+            </div>
+        </div>
+
+        <div class="footer-content">
+            <h3 class="footer-item">Contacto.</h3>
+            <p class="footer-item"><i class="fa-brands fa-whatsapp"></i> 8664-9650</p>
+            <p class="footer-item"><i class="fa-solid fa-location-dot"></i> San Jorge, Rivas</p>
+            <p class="footer-item"><i class="fa-solid fa-envelope"></i> transporteacuatico@gmail.com</p>
+            <p class="footer-item"><i class="fa-solid fa-briefcase"></i> Transporte Acuático San Jorge – Gestión Turística</p>
+            <p class="footer-item"><i class="fa-brands fa-instagram"></i> @TransporteSanJorge</p>
+            <p class="footer-item" style="margin-top: 20px; color: #b2ebf2; font-weight: bold; font-size: 1.4rem;">Este sitio web es un prototipo de interfaz funcional desarrollado exclusivamente con fines académicos y demostrativos. Los servicios descritos son puramente ilustrativos. Diseñado y desarrollado por Brandon Lacayo</p>
+        </div>
+    </footer>
+
+    <a href="https://wa.me/50586649650" target="_blank" class="btn-whatsapp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.waves.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+
+    <script>
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            preloader.style.opacity = '0';
+            setTimeout(() => {
+                preloader.style.visibility = 'hidden';
+                gsap.from(".hero-title", { duration: 1.5, y: 100, opacity: 0, ease: "power4.out" });
+                gsap.from(".main-logo", { duration: 1.5, y: -50, opacity: 0, ease: "back.out(1.7)", delay: 0.3 });
+            }, 1000);
+        });
+
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        const links = document.querySelectorAll('.nav-links li');
+
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            hamburger.classList.toggle('toggle');
+        });
+
+        links.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                hamburger.classList.remove('toggle');
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) { nav.classList.add('scrolled'); } 
+            else { nav.classList.remove('scrolled'); }
+        });
+
+        VANTA.WAVES({
+            el: "#vanta-ocean", mouseControls: true, touchControls: true,
+            color: 0x012340, shininess: 25.00, waveHeight: 8.00, waveSpeed: 0.60, zoom: 0.75
+        });
+
+        particlesJS("particles-bubbles", {
+            "particles": {
+                "number": { "value": 50 }, "color": { "value": "#ffffff" },
+                "opacity": { "value": 0.3, "random": true },
+                "size": { "value": 4, "random": true },
+                "move": { "enable": true, "speed": 2, "direction": "top" }
+            },
+            "interactivity": { "events": { "onhover": { "enable": false }, "onclick": { "enable": false } } },
+            "retina_detect": true
+        });
+
+        AOS.init({ duration: 1000, once: false, mirror: true, offset: 100 });
+
+        var swiper = new Swiper(".mySwiper", {
+            effect: "coverflow",
+            grabCursor: true,
+            centeredSlides: true,
+            slidesPerView: "auto",
+            coverflowEffect: {
+                rotate: 50,
+                stretch: 0,
+                depth: 100,
+                modifier: 1,
+                slideShadows: true,
+            },
+            pagination: {
+                el: ".swiper-pagination",
+            },
+            loop: true,
+            autoplay: {
+                delay: 3000,
+                disableOnInteraction: false,
+            }
+        });
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        const footerTl = gsap.timeline({
+            scrollTrigger: {
+                trigger: "#contacto",
+                start: "top 70%",
+                toggleActions: "play none none reverse"
+            }
+        });
+
+        footerTl.to(".tsunami-bg", {
+            x: "0%", 
+            duration: 0.8, 
+            ease: "power3.in"
+        })
+        .to("#contacto", {
+            x: -15, 
+            duration: 0.05, 
+            yoyo: true, 
+            repeat: 3 
+        })
+        .to(".footer-item", {
+            opacity: 1, 
+            y: 0, 
+            duration: 0.5, 
+            stagger: 0.1, 
+            ease: "back.out(1.7)"
+        });
+    </script>
+</body>
+</html>
